@@ -38,6 +38,12 @@
             "backgroundColor": "#000000"
           }
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Aplikacja potrzebuje lokalizacji, aby pobrać jakość powietrza dla Twojego miejsca."
+        }
       ]
     ],
     "experiments": {

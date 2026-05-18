@@ -1,50 +1,64 @@
-# Welcome to your Expo app 👋
+# Cel aplikacji
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+- Celem aplikacji jest pobranie i wyświetlanie danych o jakości powietrza według położenia usera, aplikacja przewiduje również sprawdzenie danych powietrza w innej miejsowości.
 
-## Get started
+## Wykorzystane dane
 
-1. Install dependencies
+     - Dane pobierane z telefonu to współrzędne geograficzne pobrane przy użyciu lokalizacji GPS urządzenia
+     - Lokalizacja jest pobierana tylko po wejściu do ekranu i przy ręcznym odświeżeniu widoku
 
-   ```bash
-   npm install
-   ```
+## Wykorzystane biblioteki i API
 
-2. Start the app
+### Expo location
 
-   ```bash
-   npx expo start
-   ```
+      - Pobieranie uprawnień i aktualnych współrzędnych GPS
+      - requestForegroundPermissionAsync()
+      - getCurrentPositionAsync()
 
-In the output, you'll find options to open the app in a
+### Expo-router
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+      - Struktura ekranu w folderze app
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### React-native-safe-area-context
 
-## Get a fresh project
+      - Bezpieczna przestrzeń na ekranie
 
-When you're ready, run:
+### Open-Meteo Air Quality API
 
-```bash
-npm run reset-project
-```
+      - Pobranie danych o jakości powietrza
+      - PM2.5
+      - PM10
+      - CO
+      - NO2
+      - O3
+      - European QUI
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Przepływ danych w aplikacji
 
-## Learn more
+    - User otwiera ekran główny aplikacji
+    - Apka sprawdza uprawnienia do lokalizacji, jeśli brak to wyświetla komunikat
+    - Po uzyskaniu zgody apka pobiera aktualne współrzędne
+    - Po pobraniu współrzędnych wykonywane jest zapytanie HTTP do API
+    - API zwraca dane formacie JSON
+    - Jest sprawdzenie, czy api response zawiera wartości np. PM2.5, PM10 albo AQI
+    - Jeżeli dane są poprawne, wyświetlane zostają w komponencie AirQualityCard
+    - Jeżeli brak danych lub błąd http, apka pokazuje odpowiedni komunikat
+    - Dla porównania z miastem wykorzystywana jest lokalna lista miast z zapisanymi stałymi współrzędnymi w constants/cities.ts
 
-To learn more about developing your project with Expo, look at the following resources:
+    - zgoda na lokalizację -> pobranie GPS -> zapytanie do API -> sprawdzenie danych -> pokazanie wyniku albo błędu
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Lista ograniczeń i problemów napotkanych podczas realizacji
 
-## Join the community
+### Ograniczenia
 
-Join our community of developers creating universal apps.
+      - Aplikacja wymaga dostępu do lokalizacji. Bez zgody użytkownika nie da się pobrać danych dla bieżącego miejsca
+      - Wyniki zależą od dostępności internetu oraz działania zewnętrznego API Open-Meteo
+      - Aplikacja nie pokazuje dokładnego adresu użytkownika, tylko współrzędne
+      - Lista miast do porównania jest wpisana ręcznie w pliku constants/cities.ts
+      - Uproszczona interpretacja AQI
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### Problemy napotkane podczas realizacji
+
+      - Obsłużenie przypadku,  w którym user nie nada uprawnień do lokalizacji
+      - Zapytanie API nie może wykonać się przed pobraniem współrzędnych
+      - Komunikat dla sytuacji, gdy API nie zwróci żadnych sensownych danych pomiarowych
